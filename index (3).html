@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111315">
+  <title>กินไหนดี — รีวิวร้านอาหาร</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#101214;--surface:#191d20;--surface2:#202529;--text:#f4f2ed;--muted:#a6aaa9;--line:#303639;--accent:#ff8a3d;--accent2:#ffb36e;--good:#67c59a;--shadow:0 18px 55px #0005}
+    [data-theme="light"]{--bg:#f6f5f1;--surface:#fff;--surface2:#f0eee8;--text:#202321;--muted:#707873;--line:#e4e1d9;--accent:#e96f27;--accent2:#f39a5d;--good:#21875c;--shadow:0 18px 45px #3c33200d}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:'Prompt',sans-serif;transition:background .25s,color .25s}button,input,textarea,select{font:inherit}button{cursor:pointer}.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+    .topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-family:'Kanit';font-weight:700;font-size:25px;letter-spacing:-.5px}.brand span{color:var(--accent)}.navlinks{display:flex;gap:26px}.navlinks a{color:var(--muted);text-decoration:none;font-size:14px}.navlinks a:hover{color:var(--accent)}.navright{display:flex;align-items:center;gap:10px}.themebtn,.mobilemenu{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:10px 13px}.mobilemenu{display:none}
+    .hero{padding:64px 0 42px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}.eyebrow{display:inline-flex;gap:8px;align-items:center;color:var(--accent);font-size:13px;font-weight:600;letter-spacing:.5px}.eyebrow:before{content:"";width:22px;height:2px;background:var(--accent)}h1{font-family:'Kanit';font-size:clamp(38px,5vw,62px);line-height:1.13;margin:16px 0}.hero p{color:var(--muted);max-width:540px;line-height:1.9;margin:0 0 24px}.searchbar{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:7px;max-width:560px}.searchbar input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:var(--text);padding:10px 12px}.primary{background:var(--accent);color:#21150e;border:0;border-radius:11px;padding:12px 18px;font-weight:600;transition:.2s}.primary:hover{transform:translateY(-2px);filter:brightness(1.06)}.heroart{height:330px;border-radius:28px;overflow:hidden;position:relative;background:linear-gradient(135deg,#332116,#8c4727 55%,#e68b49);box-shadow:var(--shadow)}.heroart img{width:100%;height:100%;object-fit:cover;opacity:.8}.heroart:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#120d0ac9,transparent 65%)}.heroquote{position:absolute;z-index:1;bottom:24px;left:26px;color:white}.heroquote strong{font-family:'Kanit';font-size:25px;display:block}.heroquote small{opacity:.85}
+    section{padding:38px 0}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:22px}.sectionhead h2{font-family:'Kanit';font-size:30px;margin:0}.sectionhead p{color:var(--muted);margin:5px 0 0;font-size:14px}.filters{display:flex;gap:8px;flex-wrap:wrap}.chip{background:var(--surface);border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:30px;font-size:13px}.chip.active,.chip:hover{border-color:var(--accent);color:var(--accent)}
+    .restaurantgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.restaurant{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:.25s;cursor:pointer}.restaurant:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}.restaurant img{width:100%;height:190px;object-fit:cover;display:block;background:var(--surface2)}.restbody{padding:17px}.resttop{display:flex;justify-content:space-between;gap:10px;align-items:start}.resttop h3{font-family:'Kanit';font-size:20px;margin:0}.rating{color:#f5ad42;font-size:14px;white-space:nowrap}.restbody p{color:var(--muted);font-size:13px;line-height:1.7;margin:9px 0 13px}.tags{display:flex;gap:7px;flex-wrap:wrap}.tag{font-size:11px;background:var(--surface2);padding:5px 9px;border-radius:20px;color:var(--muted)}.restfoot{display:flex;justify-content:space-between;align-items:center;margin-top:15px;padding-top:13px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.restfoot b{color:var(--text);font-weight:500}
+    .featuregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.feature{padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:18px}.feature .ico{font-size:25px}.feature h3{font-family:'Kanit';margin:12px 0 6px}.feature p{font-size:13px;color:var(--muted);line-height:1.8;margin:0}
+    .detailpanel{display:none;background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;margin-top:22px}.detailpanel.show{display:block;animation:rise .3s ease}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.detailhero{display:grid;grid-template-columns:.9fr 1.1fr}.detailhero img{width:100%;height:100%;min-height:300px;object-fit:cover}.detailcopy{padding:28px}.detailcopy h2{font-family:'Kanit';font-size:30px;margin:8px 0}.detailcopy p{color:var(--muted);line-height:1.8;font-size:14px}.detailmeta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}.metaitem{background:var(--surface2);padding:12px;border-radius:12px;font-size:13px}.metaitem small{display:block;color:var(--muted);margin-bottom:4px}.menulist{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.menuitem{background:var(--surface2);padding:15px;border-radius:14px}.menuitem strong{display:block}.menuitem span{font-size:12px;color:var(--muted)}.menuitem b{display:block;color:var(--accent);margin-top:7px}
+    .reviewsarea{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px;padding:25px;border-top:1px solid var(--line)}.reviewform h3,.reviewlist h3{font-family:'Kanit';font-size:22px;margin:0 0 15px}.field{margin-bottom:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:11px;padding:11px 12px;outline:none}.field input:focus,.field textarea:focus{border-color:var(--accent)}.field textarea{min-height:95px;resize:vertical}.stars{display:flex;gap:5px;flex-direction:row-reverse;justify-content:flex-end}.stars input{display:none}.stars label{font-size:26px;color:var(--line);cursor:pointer}.stars label:hover,.stars label:hover~label,.stars input:checked~label{color:#f5ad42}.review{padding:14px 0;border-bottom:1px solid var(--line)}.review:last-child{border:0}.reviewhead{display:flex;justify-content:space-between;gap:10px}.reviewhead strong{font-size:14px}.reviewhead span{color:#f5ad42;font-size:13px}.review p{color:var(--muted);font-size:13px;line-height:1.7;margin:7px 0}.review time{font-size:11px;color:var(--muted)}.empty{color:var(--muted);font-size:13px;padding:15px;background:var(--surface2);border-radius:12px}
+    .livepill{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent);padding:6px 10px;border-radius:30px}.dot{width:7px;height:7px;background:var(--good);border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 18%,transparent)}.notice{margin:16px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.7}.notice.ok{border-color:var(--good)}.notice.error{border-color:#d66}.footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:12px}.footerinner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.hidden{display:none!important}
+    @media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:42px}.heroart{height:260px}.restaurantgrid{grid-template-columns:repeat(2,1fr)}.detailhero{grid-template-columns:1fr}.detailhero img{height:230px;min-height:0}.reviewsarea{grid-template-columns:1fr}.menulist{grid-template-columns:1fr 1fr}}
+    @media(max-width:580px){.wrap{width:min(100% - 28px,1160px)}.nav{height:64px}.navlinks{display:none}.mobilemenu{display:block}.hero{gap:22px;padding:35px 0 20px}h1{font-size:42px}.heroart{height:210px}.sectionhead{align-items:start;flex-direction:column}.restaurantgrid,.featuregrid{grid-template-columns:1fr}.restaurant img{height:205px}.detailcopy{padding:20px}.detailmeta{grid-template-columns:1fr}.reviewsarea{padding:18px}.menulist{grid-template-columns:1fr}.searchbar{flex-wrap:wrap}.searchbar input{flex-basis:100%}.searchbar .primary{width:100%}}
+  </style>
+</head>
+<body data-theme="dark">
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="#" style="text-decoration:none;color:var(--text)">กิน<span>ไหนดี.</span></a>
+  <nav class="navlinks"><a href="#restaurants">ร้านแนะนำ</a><a href="#features">จุดเด่น</a><a href="#reviews">รีวิว</a></nav>
+  <div class="navright"><button class="themebtn" id="themeToggle" aria-label="เปลี่ยนธีม">☀️ โหมดสว่าง</button><button class="mobilemenu" onclick="document.querySelector('#restaurants').scrollIntoView()">☰</button></div>
+</div></header>
+<main>
+  <div class="wrap hero">
+    <div><span class="eyebrow">DISCOVER GOOD FOOD</span><h1>ร้านเด็ด เมนูโดน<br>รีวิวจากคนกินจริง</h1><p>ค้นหาร้านอาหารน่าสนใจ ดูเมนูแนะนำ วันเปิด–ปิด และอ่านประสบการณ์จากผู้ที่เคยไปลอง ก่อนตัดสินใจเลือกร้านมื้อต่อไป</p>
+      <div class="searchbar"><input id="searchInput" type="search" placeholder="ค้นหาร้านอาหาร หรือประเภทอาหาร..."><button class="primary" onclick="filterRestaurants()">ค้นหาร้าน</button></div>
+    </div>
+    <div class="heroart"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1100&q=85" alt="โต๊ะอาหารในร้านอาหาร"><div class="heroquote"><strong>Every meal has a story.</strong><small>ค้นพบร้านโปรดร้านใหม่ของคุณ</small></div></div>
+  </div>
+  <section id="restaurants"><div class="wrap">
+    <div class="sectionhead"><div><span class="eyebrow">EDITOR'S PICKS</span><h2>ร้านอาหารแนะนำ</h2><p>ตัวอย่างร้านอาหารสำหรับทดลองเว็บไซต์ สามารถแก้ชื่อ รูป และข้อมูลในโค้ดได้</p></div><div class="filters" id="filters"><button class="chip active" data-filter="ทั้งหมด">ทั้งหมด</button><button class="chip" data-filter="อาหารไทย">อาหารไทย</button><button class="chip" data-filter="ก๋วยเตี๋ยว">ก๋วยเตี๋ยว</button><button class="chip" data-filter="คาเฟ่">คาเฟ่</button></div></div>
+    <div class="restaurantgrid" id="restaurantGrid"></div>
+    <div class="detailpanel" id="detailPanel">
+      <div class="detailhero"><img id="detailImage" alt="ภาพร้านอาหาร"><div class="detailcopy"><span class="eyebrow">RESTAURANT DETAILS</span><h2 id="detailName"></h2><div id="detailRating" class="rating"></div><p id="detailDescription"></p><div class="detailmeta"><div class="metaitem"><small>🕒 เวลาเปิด–ปิด</small><strong id="detailHours"></strong></div><div class="metaitem"><small>📅 วันหยุดร้าน</small><strong id="detailClosed"></strong></div><div class="metaitem"><small>✨ จุดเด่น</small><strong id="detailHighlight"></strong></div><div class="metaitem"><small>🍽️ ประเภทอาหาร</small><strong id="detailCategory"></strong></div></div><button class="primary" onclick="document.querySelector('#reviewForm').scrollIntoView({behavior:'smooth',block:'center'})">เขียนรีวิวร้านนี้</button></div></div>
+      <div style="padding:22px 25px 0"><h3 style="font-family:Kanit;margin:0">เมนูแนะนำ</h3><div class="menulist" id="menuList"></div></div>
+      <div class="reviewsarea" id="reviews"><div class="reviewform"><h3>แบ่งปันประสบการณ์</h3><form id="reviewForm">
+        <div class="field"><label for="reviewerName">ชื่อที่แสดง</label><input id="reviewerName" maxlength="40" required placeholder="เช่น นักชิมวันหยุด"></div>
+        <div class="field"><label>ให้คะแนนร้าน</label><div class="stars">
+          <input type="radio" id="s5" name="rating" value="5" checked><label for="s5">★</label>
+          <input type="radio" id="s4" name="rating" value="4"><label for="s4">★</label>
+          <input type="radio" id="s3" name="rating" value="3"><label for="s3">★</label>
+          <input type="radio" id="s2" name="rating" value="2"><label for="s2">★</label>
+          <input type="radio" id="s1" name="rating" value="1"><label for="s1">★</label>
+        </div></div>
+        <div class="field"><label for="reviewText">เขียนรีวิว</label><textarea id="reviewText" maxlength="1000" required placeholder="อาหารเป็นอย่างไร บรรยากาศดีไหม..."></textarea></div>
+        <button class="primary" id="submitReview" type="submit">ส่งรีวิว</button>
+      </form><div class="notice" id="connectionNotice">กำลังตรวจสอบการเชื่อมต่อ...</div></div>
+      <div class="reviewlist"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3>รีวิวจากผู้ใช้</h3><span class="livepill"><i class="dot"></i> LIVE</span></div><div id="reviewList"><div class="empty">เลือกร้านเพื่อดูรีวิว</div></div></div></div>
+    </div>
+  </div></section>
+  <section id="features"><div class="wrap"><div class="sectionhead"><div><span class="eyebrow">WHY THIS PLACE</span><h2>เลือกร้านได้ง่ายขึ้น</h2><p>ข้อมูลสำคัญครบในหน้าเดียว ช่วยให้ตัดสินใจได้สะดวก</p></div></div>
+    <div class="featuregrid"><div class="feature"><div class="ico">⭐</div><h3>คะแนนจากผู้ใช้</h3><p>ดูคะแนนเฉลี่ยและความคิดเห็นจากผู้ที่เคยไปใช้บริการจริง</p></div><div class="feature"><div class="ico">🍜</div><h3>เมนูที่ไม่ควรพลาด</h3><p>รวมเมนูแนะนำพร้อมราคาและคำอธิบายสั้น ๆ</p></div><div class="feature"><div class="ico">📆</div><h3>เช็กวันหยุดก่อนเดินทาง</h3><p>ดูวันเปิด–ปิดและเวลาให้บริการ ลดโอกาสไปแล้วร้านปิด</p></div></div>
+  </div></section>
+</main>
+<footer class="footer"><div class="wrap footerinner"><span>© 2026 กินไหนดี. เว็บไซต์ตัวอย่างรีวิวร้านอาหาร</span><span>Made for food lovers 🍊</span></div></footer>
+<script>
+  // 1) ใส่ Project URL และ Publishable/anon key จาก Supabase ที่นี่
+  // ห้ามนำ service_role key มาใส่ในไฟล์ HTML เด็ดขาด
+  const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+  const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+  const TABLE = "restaurant_reviews";
+
+  const restaurants = [
+    {id:"baan-thai",name:"ครัวบ้านสวน",category:"อาหารไทย",type:"อาหารไทย · กับข้าว",desc:"อาหารไทยรสจัดจ้าน บรรยากาศอบอุ่น เหมาะกับการมาทานพร้อมครอบครัว ใช้วัตถุดิบสดใหม่และปรุงจานต่อจาน",highlight:"อาหารไทยรส домаш ๆ วัตถุดิบสด",hours:"10:00–20:00 น.",closed:"ทุกวันจันทร์",image:"https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=1000&q=85",menu:[["ข้าวผัดกุ้ง","ข้าวผัดหอมกระทะ กุ้งเนื้อเด้ง",89],["ต้มยำกุ้ง","ต้มยำรสเข้มข้น",159],["ผัดกะเพราหมู","เมนูคลาสสิก หอมใบกะเพรา",69]]},
+    {id:"noodle-lab",name:"Noodle Lab",category:"ก๋วยเตี๋ยว",type:"ก๋วยเตี๋ยว · อาหารจานเดียว",desc:"ร้านก๋วยเตี๋ยวสไตล์ร่วมสมัย มีน้ำซุปให้เลือกหลายแบบ เสิร์ฟไวและปรับระดับความเผ็ดได้",highlight:"น้ำซุปเคี่ยวนาน เลือกเส้นได้",hours:"09:00–18:00 น.",closed:"ทุกวันอาทิตย์",image:"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=1000&q=85",menu:[["ก๋วยเตี๋ยวต้มยำ","รสเปรี้ยวเผ็ดกำลังดี",65],["บะหมี่หมูแดง","หมูแดงนุ่ม เส้นเหนียวนุ่ม",70],["เกี๊ยวน้ำ","เกี๊ยวไส้แน่น น้ำซุปใส",60]]},
+    {id:"slowbar",name:"Slow Bar Cafe",category:"คาเฟ่",type:"คาเฟ่ · เครื่องดื่ม",desc:"คาเฟ่บรรยากาศสบาย ๆ เหมาะกับการพักผ่อน อ่านหนังสือ หรือพบปะเพื่อน มีเครื่องดื่มและขนมให้เลือก",highlight:"บรรยากาศสงบ มุมถ่ายรูปเยอะ",hours:"08:30–17:30 น.",closed:"ทุกวันพุธ",image:"https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=85",menu:[["Iced Americano","กาแฟคั่วหอม สดชื่น",65],["Matcha Latte","มัทฉะนม รสนุ่ม",85],["ครัวซองต์","อบใหม่ กรอบนอกนุ่มใน",75]]}
+  ];
+  let selectedRestaurant = null, activeFilter = "ทั้งหมด", supabaseClient = null, reviews = [];
+  const $ = id => document.getElementById(id);
+  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function stars(n){return "★".repeat(Math.round(Number(n)||0))+"☆".repeat(5-Math.round(Number(n)||0))}
+  function renderRestaurants(){
+    const q=$("searchInput").value.trim().toLowerCase();
+    const list=restaurants.filter(r=>(activeFilter==="ทั้งหมด"||r.category===activeFilter)&&(`${r.name} ${r.category} ${r.type}`).toLowerCase().includes(q));
+    $("restaurantGrid").innerHTML=list.map(r=>`<article class="restaurant" onclick="openRestaurant('${r.id}')"><img src="${r.image}" alt="${escapeHTML(r.name)}" loading="lazy"><div class="restbody"><div class="resttop"><h3>${escapeHTML(r.name)}</h3><span class="rating">★ —</span></div><p>${escapeHTML(r.desc)}</p><div class="tags"><span class="tag">${escapeHTML(r.type)}</span><span class="tag">หยุด${escapeHTML(r.closed.replace("ทุกวัน","วัน"))}</span></div><div class="restfoot"><span>คะแนนจากรีวิวผู้ใช้</span><b>ดูรายละเอียด →</b></div></div></article>`).join("") || '<div class="empty">ไม่พบร้านอาหารที่ค้นหา</div>';
+  }
+  function filterRestaurants(){renderRestaurants()}
+  $("searchInput").addEventListener("input",renderRestaurants);
+  $("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));renderRestaurants()});
+  $("themeToggle").addEventListener("click",()=>{const light=document.body.dataset.theme!=="light";document.body.dataset.theme=light?"light":"dark";$("themeToggle").textContent=light?"🌙 โหมดมืด":"☀️ โหมดสว่าง"});
+  function openRestaurant(id){
+    selectedRestaurant=restaurants.find(r=>r.id===id); if(!selectedRestaurant)return;
+    $("detailPanel").classList.add("show");$("detailImage").src=selectedRestaurant.image;$("detailImage").alt=selectedRestaurant.name;
+    $("detailName").textContent=selectedRestaurant.name;$("detailDescription").textContent=selectedRestaurant.desc;
+    $("detailHours").textContent=selectedRestaurant.hours;$("detailClosed").textContent=selectedRestaurant.closed;
+    $("detailHighlight").textContent=selectedRestaurant.highlight;$("detailCategory").textContent=selectedRestaurant.type;
+    $("detailRating").textContent="ยังไม่มีคะแนนจากผู้ใช้";
+    $("menuList").innerHTML=selectedRestaurant.menu.map(m=>`<div class="menuitem"><strong>${escapeHTML(m[0])}</strong><span>${escapeHTML(m[1])}</span><b>฿${m[2]}</b></div>`).join("");
+    $("reviewList").innerHTML='<div class="empty">กำลังโหลดรีวิว...</div>';
+    $("reviewForm").reset();$("s5").checked=true;
+    loadReviews();$("detailPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function showReviews(rows){
+    reviews=rows||[];
+    if(!reviews.length){$("reviewList").innerHTML='<div class="empty">ยังไม่มีรีวิวสำหรับร้านนี้ มาเป็นคนแรกที่แบ่งปันประสบการณ์ได้เลย</div>';$("detailRating").textContent="ยังไม่มีคะแนนจากผู้ใช้";return}
+    const avg=reviews.reduce((s,r)=>s+Number(r.rating),0)/reviews.length;
+    $("detailRating").textContent=`${stars(avg)}  ${avg.toFixed(1)} / 5 · ${reviews.length} รีวิว`;
+    $("reviewList").innerHTML=reviews.map(r=>`<article class="review"><div class="reviewhead"><strong>${escapeHTML(r.reviewer_name)}</strong><span>${stars(r.rating)}</span></div><p>${escapeHTML(r.review_text)}</p><time>${new Date(r.created_at).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short"})}</time></article>`).join("");
+  }
+  async function loadReviews(){
+    if(!selectedRestaurant)return;
+    if(!supabaseClient){showReviews([]);return}
+    const {data,error}=await supabaseClient.from(TABLE).select("*").eq("restaurant_id",selectedRestaurant.id).order("created_at",{ascending:false}).limit(100);
+    if(error){$("reviewList").innerHTML='<div class="empty">โหลดรีวิวไม่สำเร็จ ตรวจสอบการตั้งค่า Supabase และ SQL</div>';console.error(error);return}
+    showReviews(data);
+  }
+  function setNotice(message,type=""){const el=$("connectionNotice");el.textContent=message;el.className="notice "+type}
+  async function initBackend(){
+    const configured=SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("YOUR_")&&SUPABASE_KEY.length>20&&!SUPABASE_KEY.includes("YOUR_");
+    if(!configured){setNotice("โหมดตัวอย่าง: ใส่ Supabase Project URL และ Publishable/anon key ในส่วนตั้งค่าของไฟล์ HTML พร้อมรัน SQL ที่แนบมา เพื่อเปิดใช้รีวิวและ Realtime จริง");return}
+    if(!window.supabase){setNotice("โหลด Supabase client ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต","error");return}
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    const {error}=await supabaseClient.from(TABLE).select("id").limit(1);
+    if(error){setNotice("เชื่อมต่อ Supabase แล้ว แต่ยังอ่านตารางไม่ได้: "+error.message,"error");return}
+    setNotice("เชื่อมต่อฐานข้อมูลแล้ว · รีวิวใหม่จะแสดงแบบ Realtime","ok");
+    supabaseClient.channel("restaurant-reviews-live")
+      .on("postgres_changes",{event:"*",schema:"public",table:TABLE},payload=>{
+        if(!selectedRestaurant)return;
+        const row=payload.new||payload.old;
+        if(row?.restaurant_id===selectedRestaurant.id)loadReviews();
+      }).subscribe(status=>{if(status==="CHANNEL_ERROR")setNotice("เชื่อมต่อ Realtime ไม่สำเร็จ ตรวจสอบว่าเปิด publication ให้ตารางแล้ว","error")});
+    if(selectedRestaurant)loadReviews();
+  }
+  $("reviewForm").addEventListener("submit",async e=>{
+    e.preventDefault();if(!selectedRestaurant){setNotice("กรุณาเลือกร้านอาหารก่อนเขียนรีวิว","error");return}
+    const name=$("reviewerName").value.trim(),text=$("reviewText").value.trim(),rating=Number(document.querySelector('input[name="rating"]:checked').value);
+    if(!name||!text)return;
+    const btn=$("submitReview");btn.disabled=true;btn.textContent="กำลังส่ง...";
+    if(!supabaseClient){
+      setNotice("ยังไม่ได้เชื่อมต่อ Supabase จึงยังส่งรีวิวขึ้นระบบออนไลน์ไม่ได้ กรุณาตั้งค่าก่อน","error");
+    }else{
+      const {error}=await supabaseClient.from(TABLE).insert({restaurant_id:selectedRestaurant.id,reviewer_name:name,rating,review_text:text});
+      if(error){setNotice("ส่งรีวิวไม่สำเร็จ: "+error.message,"error")}
+      else{$("reviewForm").reset();$("s5").checked=true;setNotice("ส่งรีวิวแล้ว ขอบคุณที่แบ่งปันประสบการณ์!","ok");await loadReviews()}
+    }
+    btn.disabled=false;btn.textContent="ส่งรีวิว";
+  });
+  renderRestaurants();initBackend();
+</script>
+</body>
+</html>
